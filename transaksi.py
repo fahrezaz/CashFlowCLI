@@ -1,7 +1,7 @@
 from datetime import datetime
 from utils import baca_data, simpan_data
 
-FILE_TRANSAKSI = "data/transaksi.json"
+FILE_TRANSAKSI = "data/transaksi.csv"
 
 def tambah_transaksi(id_user, jenis_transaksi):
     print(f"\n--- TAMBAH {jenis_transaksi.upper()} ---")
