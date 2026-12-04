@@ -51,9 +51,9 @@ def menu_transaksi(id_user):
         pilihan = input("Silahkan pilih 1-3: ").strip()
         
         if pilihan == "1":
-            tambah_transaksi(id_user, "Pemasukan")
+            tambah_transaksi(id_user, "pemasukan")
         elif pilihan == "2":
-            tambah_transaksi(id_user, "Pengeluaran")
+            tambah_transaksi(id_user, "pengeluaran")
         elif pilihan == "3":
             print("Kembali ke menu")
             break
