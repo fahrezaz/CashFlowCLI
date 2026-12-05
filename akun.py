@@ -24,7 +24,7 @@ def registrasi():
 
     for user in users:
         if user["username"] == username:
-            print("Username sudah digunakan!")
+            print("\nUsername sudah digunakan!")
             print("Silahkan lakukan registrasi ulang!")
             return
 
@@ -44,7 +44,7 @@ def registrasi():
     users.append(user_baru)
     simpan_data(FILE_USERS, users, FIELDNAMES)
 
-    print("Registrasi berhasil!")
+    print("\nRegistrasi berhasil!")
     print("Silahkan untuk login di menu Login")
 
 
@@ -58,7 +58,7 @@ def login():
 
     for user in users:
         if user["username"] == username and user["password"] == password:
-            print(f"Login berhasil. Selamat datang, {user['nama_user']}!")
+            print(f"\nLogin berhasil. Selamat datang, {user['nama_user']}!")
             return user
 
     print("\nUsername atau password salah!")

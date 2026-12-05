@@ -44,6 +44,6 @@ def menu_utama(user):
             break
 
         else:
-            print("Pilihan tidak tersedia!\n")
+            print("Pilihan tidak tersedia!")
 
 menu_awal()
