@@ -1,7 +1,15 @@
 from utils import baca_data, simpan_data
 
 
-FILE_USERS = "data/users.json"
+FILE_USERS = "data/users.csv"
+
+FIELDNAMES = [
+    "id_user",
+    "nama_user",
+    "username",
+    "password",
+    "email"
+]
 
 
 def registrasi():
@@ -23,7 +31,7 @@ def registrasi():
     if len(users) == 0:
         id_user = 1
     else:
-        id_user = users[-1]["id_user"] + 1
+        id_user = max(int(user["id_user"]) for user in users) + 1
 
     user_baru = {
         "id_user": id_user,
@@ -34,7 +42,7 @@ def registrasi():
     }
 
     users.append(user_baru)
-    simpan_data(FILE_USERS, users)
+    simpan_data(FILE_USERS, users, FIELDNAMES)
 
     print("Registrasi berhasil!")
     print("Silahkan untuk login di menu Login")
@@ -53,7 +61,7 @@ def login():
             print(f"Login berhasil. Selamat datang, {user['nama_user']}!")
             return user
 
-    print("Username atau password salah!")
+    print("\nUsername atau password salah!")
     return None
 
 
