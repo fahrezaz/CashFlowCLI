@@ -1,80 +1,64 @@
-import json
+from utils import baca_data, simpan_data
 
-def baca_json(nama_file):
-    try:
-        with open(nama_file, "r") as file:
-            return json.load(file)
-    except:
-        return []
+FILE_TRANSAKSI = "data/transaksi.csv"
+FILE_WALLET = "data/wallet.csv"
 
-
-def simpan_json(nama_file, data):
-    with open(nama_file, "w") as file:
-        json.dump(data, file, indent=4)
+FIELDNAMES_WALLET = [
+    "id_wallet",
+    "id_user",
+    "nama_wallet",
+    "saldo"
+]
 
 
-def hitung_saldo(user_id):
-    semua_transaksi = baca_json("data/transaksi.json")
-    semua_wallet = baca_json("data/wallet.json")
+def buat_id_wallet_baru(data_wallet):
+    if not data_wallet:
+        return 1
+    return max(int(w["id_wallet"]) for w in data_wallet) + 1
+
+
+def format_rupiah(angka):
+    return f"Rp {int(angka):,}".replace(",", ".")
+
+
+def kelola_wallet(user):
+    user_id = int(user["id_user"])
+    semua_transaksi = baca_data(FILE_TRANSAKSI)
+    semua_wallet = baca_data(FILE_WALLET)
 
     pemasukan = 0
     pengeluaran = 0
 
-    # Hitung total pemasukan dan pengeluaran milik user
     for t in semua_transaksi:
-        if t["user_id"] == user_id:
-            if t["tipe"] == "pemasukan":
-                pemasukan += t["nominal"]
-            elif t["tipe"] == "pengeluaran":
-                pengeluaran += t["nominal"]
+        if int(t["id_user"]) == user_id:
+            if t["jenis_transaksi"] == "pemasukan":
+                pemasukan += int(t["nominal"])
+            elif t["jenis_transaksi"] == "pengeluaran":
+                pengeluaran += int(t["nominal"])
 
     saldo = pemasukan - pengeluaran
 
-    # Update saldo di data/wallet.json
-    ada = False
+    # Cek apakah user sudah memiliki entri wallet
+    wallet_ditemukan = False
     for w in semua_wallet:
-        if w["user_id"] == user_id:
+        if int(w["id_user"]) == user_id:
             w["saldo"] = saldo
-            w["pemasukan"] = pemasukan
-            w["pengeluaran"] = pengeluaran
-            ada = True
+            wallet_ditemukan = True
+            break
 
-    # Jika user belum punya data di wallet.json, buat baru
-    if not ada:
+    # Jika belum ada, buat baru dengan ID wallet unik
+    if not wallet_ditemukan:
         semua_wallet.append({
-            "user_id": user_id,
-            "saldo": saldo,
-            "pemasukan": pemasukan,
-            "pengeluaran": pengeluaran
+            "id_wallet": buat_id_wallet_baru(semua_wallet),
+            "id_user": user_id,
+            "nama_wallet": "Saldo Utama",
+            "saldo": saldo
         })
 
-    simpan_json("data/wallet.json", semua_wallet)
-    return saldo, pemasukan, pengeluaran
+    simpan_data(FILE_WALLET, semua_wallet, FIELDNAMES_WALLET)
 
-
-def menu_wallet(user_id):
-    while True:
-        saldo, pemasukan, pengeluaran = hitung_saldo(user_id)
-
-        print("\n========== WALLET / SALDO ==========")
-        print(f"Pemasukan   : Rp{pemasukan:,}".replace(",", "."))
-        print(f"Pengeluaran : Rp{pengeluaran:,}".replace(",", "."))
-        print("------------------------------------")
-        print(f"Saldo       : Rp{saldo:,}".replace(",", "."))
-        print("====================================")
-        print("1. Refresh Saldo")
-        print("2. Kembali")
-
-        pilih = input("Pilih menu: ")
-
-        if pilih == "1":
-            print("Saldo berhasil diperbarui!")
-        elif pilih == "2":
-            break
-        else:
-            print("Pilihan salah, coba lagi.")
-
-
-# Untuk testing langsung file ini saja
-if __name__ == "__main__":
-    menu_wallet("U001")
+    print("\n=== INFORMASI WALLET ===")
+    print(f"Nama Wallet       : Saldo Utama")
+    print(f"Total Pemasukan   : {format_rupiah(pemasukan)}")
+    print(f"Total Pengeluaran : {format_rupiah(pengeluaran)}")
+    print(f"Saldo Saat Ini    : {format_rupiah(saldo)}")
