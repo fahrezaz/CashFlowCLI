@@ -1,6 +1,13 @@
 from utils import baca_data, simpan_data
 
 FILE_TABUNGAN = "data/tabungan.csv"
+FIELDNAMES_TABUNGAN = [
+    "id_tabungan",
+    "id_user",
+    "nama_target",
+    "target_nominal",
+    "terkumpul"
+]
 
 def input_angka(pesan, bisa_kosong=False):
     while True:
@@ -24,9 +31,8 @@ def lihat_tabungan(id_user):
         terkumpul = int(t["terkumpul"])
         target = int(t["target_nominal"])
         persen = min(int((terkumpul/target) * 100), 100)
-        tenggat = t.get("tenggat_waktu", "-")
 
-        print(f"{i}. {t['nama_target']} (Tenggat: {tenggat})")
+        print(f"{i}. {t['nama_target']}")
         print(f"Terkumpul Rp {terkumpul:,} dari Rp {target:,} [{persen}%]\n")
 
     return tabungan_user
@@ -38,25 +44,38 @@ def tambah_target(id_user):
         print("Nama target belum ada.")
         return
 
+    semua_data = baca_data(FILE_TABUNGAN) or []
+
+    for t in semua_data:
+        if (
+            str(t["id_user"]) == str(id_user)
+            and t["nama_target"].lower() == nama.lower()
+        ):
+            print("Nama target sudah digunakan!")
+            return
+
+
     target = input_angka("Target Nominal: ")
     terkumpul = input_angka("Sudah terkumpul (lewat jika 0): ", bisa_kosong=True)
-    tenggat = input("Tenggat waktu (Contoh: 30 Jun 2027): ").strip() or "-"
 
     if input("\nSimpan Target? (y/n): ").lower() != "y":
         print("Dibatalkan.")
         return
 
-    semua_data = baca_data(FILE_TABUNGAN) or []
+    if len(semua_data) == 0:
+        id_tabungan = 1
+    else:
+        id_tabungan = max(int(t["id_tabungan"]) for t in semua_data) + 1
+
     semua_data.append({
-        "id_tabungan": len(semua_data) + 1,
+        "id_tabungan": id_tabungan,
         "id_user": id_user,
         "nama_target": nama,
         "target_nominal": target,
         "terkumpul": terkumpul,
-        "tenggat_waktu": tenggat
     })
 
-    simpan_data(FILE_TABUNGAN, semua_data)
+    simpan_data(FILE_TABUNGAN, semua_data, FIELDNAMES_TABUNGAN)
     print(f"Target '{nama}' berhasil disimpan!")
 
 def perbarui_tabungan(id_user):
@@ -83,11 +102,6 @@ def perbarui_tabungan(id_user):
         print("Gagal! Nominal pengurangan melebihi saldo terkumpul.")
         return
 
-    wallet = input("Pilih wallet (1. Dompet Tunai / 2. Rekening Bank / 3. E-Wallet): ").strip()
-    if wallet not in ["1", "2", "3"]:
-        print("Pilihan wallet tidak valid.")
-        return
-
     if input("\nSimpan Pembaruan? (y/n): ").lower() != "y":
         print("Dibatalkan.")
         return
@@ -99,7 +113,7 @@ def perbarui_tabungan(id_user):
             t["terkumpul"] = saldo_lama + nominal if aksi == "1" else saldo_lama - nominal
             break
 
-    simpan_data(FILE_TABUNGAN, semua_data)
+    simpan_data(FILE_TABUNGAN, semua_data, FIELDNAMES_TABUNGAN)
     print("Pembaruan tabungan berhasil disimpan!")
 
 def menu_tabungan(id_user):
@@ -118,3 +132,4 @@ def menu_tabungan(id_user):
             break
         else:
             print("Pilihan salah! Masukkan 1, 2, atau 3.")
+
