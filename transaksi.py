@@ -3,6 +3,7 @@ from utils import baca_data, simpan_data
 
 FILE_TRANSAKSI = "data/transaksi.csv"
 FILE_KATEGORI = "data/kategori.csv"
+
 FIELDNAMES_TRANSAKSI = [
     "id_transaksi",
     "id_user",
@@ -10,22 +11,24 @@ FIELDNAMES_TRANSAKSI = [
     "jenis_transaksi",
     "nominal",
     "keterangan",
-    "tanggal_transaksi"
+    "tanggal_transaksi",
 ]
 
+
 def hitung_saldo_user(id_user):
-    semua_transaksi = baca_data(FILE_TRANSAKSI) or []
+    semua_transaksi = baca_data(FILE_TRANSAKSI)
     pemasukan = 0
     pengeluaran = 0
 
     for t in semua_transaksi:
-        if str(t.get("id_user")) == str(id_user):
-            if t.get("jenis_transaksi") == "pemasukan":
+        if str(t["id_user"]) == str(id_user):
+            if t["jenis_transaksi"] == "pemasukan":
                 pemasukan += int(t["nominal"])
-            elif t.get("jenis_transaksi") == "pengeluaran":
+            elif t["jenis_transaksi"] == "pengeluaran":
                 pengeluaran += int(t["nominal"])
 
     return pemasukan - pengeluaran
+
 
 def tambah_transaksi(id_user, jenis_transaksi):
     print(f"\n--- TAMBAH {jenis_transaksi.upper()} ---")
@@ -33,48 +36,60 @@ def tambah_transaksi(id_user, jenis_transaksi):
     while True:
         try:
             nominal = int(input("Masukkan nominal uang: "))
+
             if nominal <= 0:
-                print("Nominal kurang dari 0!")
+                print("Nominal harus lebih dari 0!")
                 continue
+
             break
         except ValueError:
             print("Input tidak valid!")
 
+    # Memeriksa saldo sebelum pengeluaran
     if jenis_transaksi == "pengeluaran":
         saldo_sekarang = hitung_saldo_user(id_user)
-        if nominal > saldo_sekarang:
-            print(f"Pengeluaran ditolak! Saldo tidak mencukupi (Saldo saat ini: Rp {saldo_sekarang:,}).")
 
-    kategori_data = baca_data(FILE_KATEGORI) or []
+        if nominal > saldo_sekarang:
+            print(f"Saldo tidak mencukupi! Saldo saat ini: Rp {saldo_sekarang:,}")
+            return
+
+    # Mengambil kategori milik pengguna
+    kategori_data = baca_data(FILE_KATEGORI)
+
     kategori_user = [
-        k for k in kategori_data
-        if str(k.get("id_user")) == str(id_user)
-        and k.get("jenis_kategori", "").lower() == jenis_transaksi.lower()
+        k
+        for k in kategori_data
+        if str(k["id_user"]) == str(id_user)
+        and k["jenis_kategori"].lower() == jenis_transaksi.lower()
     ]
 
     if not kategori_user:
-        print(f"Kategori '{jenis_transaksi}' belum tersedia! silahkan buat menu kategori terlebih dahulu.")
+        print(f"Kategori {jenis_transaksi} belum tersedia!")
+        print("Silakan buat kategori terlebih dahulu.")
         return
 
     print("\nPilih Kategori:")
+
     for i, k in enumerate(kategori_user, 1):
-        nama_kat = k.get("nama_kategori") or k.get("kategori") or f"Kategori {k['id_kategori']}"
-        print(f"{i}. {nama_kat}")
+        print(f"{i}. {k['nama_kategori']}")
 
     while True:
         try:
             pilih_kat = int(input("Pilih nomor kategori: "))
+
             if 1 <= pilih_kat <= len(kategori_user):
                 kategori_dipilih = kategori_user[pilih_kat - 1]
                 break
+
             print("Nomor kategori tidak valid!")
+
         except ValueError:
             print("Input harus berupa angka!")
 
     keterangan = input("Masukkan keterangan: ").strip()
     tanggal_sekarang = datetime.now().strftime("%Y-%m-%d")
 
-    daftar_transaksi = baca_data(FILE_TRANSAKSI) or []
+    daftar_transaksi = baca_data(FILE_TRANSAKSI)
 
     if len(daftar_transaksi) == 0:
         id_transaksi = 1
@@ -88,12 +103,15 @@ def tambah_transaksi(id_user, jenis_transaksi):
         "jenis_transaksi": jenis_transaksi,
         "nominal": nominal,
         "keterangan": keterangan,
-        "tanggal_transaksi": tanggal_sekarang
+        "tanggal_transaksi": tanggal_sekarang,
     }
 
     daftar_transaksi.append(transaksi_baru)
+
     simpan_data(FILE_TRANSAKSI, daftar_transaksi, FIELDNAMES_TRANSAKSI)
-    print(f"\n Berhasil mencatat {jenis_transaksi} baru.")
+
+    print(f"\nBerhasil mencatat {jenis_transaksi} baru!")
+
 
 def menu_transaksi(id_user):
     while True:
@@ -101,16 +119,18 @@ def menu_transaksi(id_user):
         print("1. Tambah Pemasukan Uang")
         print("2. Tambah Pengeluaran Uang")
         print("3. Kembali")
-        
-        pilihan = input("Silahkan pilih 1-3: ").strip()
-        
+
+        pilihan = input("Silakan pilih 1-3: ").strip()
+
         if pilihan == "1":
             tambah_transaksi(id_user, "pemasukan")
+
         elif pilihan == "2":
             tambah_transaksi(id_user, "pengeluaran")
-        elif pilihan == "3":
-            print("Kembali ke menu")
-            break
-        else:
-            print("Pilihan tidak valid, silahkan masukkan pilihan menu dengan benar")
 
+        elif pilihan == "3":
+            print("Kembali ke menu.")
+            break
+
+        else:
+            print("Pilihan tidak valid!")

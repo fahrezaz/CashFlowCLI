@@ -3,12 +3,7 @@ from utils import baca_data, simpan_data
 FILE_KATEGORI = "data/kategori.csv"
 FILE_TRANSAKSI = "data/transaksi.csv"
 
-FIELDNAMES_KATEGORI = [
-    "id_kategori",
-    "id_user",
-    "nama_kategori",
-    "jenis_kategori"
-]
+FIELDNAMES_KATEGORI = ["id_kategori", "id_user", "nama_kategori", "jenis_kategori"]
 
 
 def buat_id_baru(data):
@@ -18,11 +13,15 @@ def buat_id_baru(data):
     return id_terbesar + 1
 
 
-def kategori_dipakai(id_kategori):
+def kategori_dipakai(id_kategori, id_user):
     transaksi = baca_data(FILE_TRANSAKSI)
+
     for t in transaksi:
-        if int(t["id_kategori"]) == int(id_kategori):
+        if int(t["id_kategori"]) == int(id_kategori) and int(t["id_user"]) == int(
+            id_user
+        ):
             return True
+
     return False
 
 
@@ -62,7 +61,7 @@ def tambah_kategori(user):
         "id_kategori": buat_id_baru(semua),
         "id_user": int(user["id_user"]),
         "nama_kategori": nama,
-        "jenis_kategori": jenis
+        "jenis_kategori": jenis,
     }
     semua.append(kategori_baru)
     simpan_data(FILE_KATEGORI, semua, FIELDNAMES_KATEGORI)
@@ -80,7 +79,9 @@ def ubah_kategori(user):
         return
 
     for k in semua:
-        if int(k["id_kategori"]) == id_ubah and int(k["id_user"]) == int(user["id_user"]):
+        if int(k["id_kategori"]) == id_ubah and int(k["id_user"]) == int(
+            user["id_user"]
+        ):
             nama_baru = input("Masukkan nama kategori baru: ").strip()
             if not nama_baru:
                 print("Nama kategori tidak boleh kosong!")
@@ -116,9 +117,13 @@ def hapus_kategori(user):
         return
 
     for i, k in enumerate(semua):
-        if int(k["id_kategori"]) == id_hapus and int(k["id_user"]) == int(user["id_user"]):
-            if kategori_dipakai(id_hapus):
-                print("Kategori tidak dapat dihapus karena sudah digunakan dalam transaksi!")
+        if int(k["id_kategori"]) == id_hapus and int(k["id_user"]) == int(
+            user["id_user"]
+        ):
+            if kategori_dipakai(id_hapus, user["id_user"]):
+                print(
+                    "Kategori tidak dapat dihapus karena sudah digunakan dalam transaksi!"
+                )
                 return
 
             semua.pop(i)
