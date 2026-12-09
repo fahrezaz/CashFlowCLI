@@ -8,11 +8,15 @@ from tabungan import menu_tabungan
 
 def menu_awal():
     while True:
-        print("\n===== CASHFLOW =====")
-        print("Sistem Pengelolaan Keuangan Pribadi")
-        print("\n1. Registrasi")
-        print("2. Login")
-        print("0. Keluar")
+        print("\n" + "=" * 45)
+        print("       CASHFLOW - KEUANGAN PRIBADI")
+        print("=" * 45)
+        print("Selamat datang di aplikasi CashFlow!")
+        print("Aplikasi untuk mengelola keuangan pribadi.")
+        print("\nSilakan pilih menu:")
+        print("1. Registrasi")
+        print("2. Login     ")
+        print("0. Keluar    ")
 
         pilihan = input("\nPilih menu: ").strip()
 
@@ -30,17 +34,21 @@ def menu_awal():
             break
 
         else:
-            print("Pilihan tidak tersedia!")
+            print("\nPilihan tidak tersedia! Silakan pilih 1, 2, atau 0.")
 
 
 def menu_kategori(user):
     while True:
-        print("\n===== KELOLA KATEGORI =====")
-        print("1. Lihat Kategori")
-        print("2. Tambah Kategori")
-        print("3. Ubah Kategori")
-        print("4. Hapus Kategori")
-        print("5. Kembali")
+        print("\n" + "=" * 45)
+        print("             KELOLA KATEGORI")
+        print("=" * 45)
+        print("Menu ini digunakan untuk mengatur kategori")
+        print("pemasukan dan pengeluaran keuangan.")
+        print("\n1. Lihat Kategori - Melihat semua kategori")
+        print("2. Tambah Kategori - Membuat kategori baru")
+        print("3. Ubah Kategori - Mengedit kategori")
+        print("4. Hapus Kategori - Menghapus kategori")
+        print("5. Kembali - Kembali ke menu utama")
 
         pilihan = input("\nPilih menu: ").strip()
 
@@ -60,15 +68,22 @@ def menu_kategori(user):
             break
 
         else:
-            print("Pilihan tidak tersedia!")
+            print("\nPilihan tidak tersedia!")
 
 
 def menu_riwayat(user):
     while True:
-        print("\n===== RIWAYAT TRANSAKSI =====")
-        print("1. Semua Transaksi")
+        print("\n" + "=" * 45)
+        print("            RIWAYAT TRANSAKSI")
+        print("=" * 45)
+        print("Menu ini digunakan untuk melihat catatan")
+        print("pemasukan dan pengeluaran yang telah dibuat.")
+        print("\n1. Semua Transaksi")
+        print("   Menampilkan seluruh riwayat transaksi.\n")
         print("2. Riwayat Pemasukan")
+        print("   Menampilkan transaksi pemasukan saja.\n")
         print("3. Riwayat Pengeluaran")
+        print("   Menampilkan transaksi pengeluaran saja.\n")
         print("4. Kembali")
 
         pilihan = input("\nPilih menu: ").strip()
@@ -86,22 +101,37 @@ def menu_riwayat(user):
             break
 
         else:
-            print("Pilihan tidak tersedia!")
+            print("\nPilihan tidak tersedia!")
 
 
 def menu_utama(user):
-    while True:
-        print("\n===== MENU UTAMA =====")
-        print(f"Halo, {user['nama_user']}!")
-        print("\n1. Profil")
-        print("2. Kelola Kategori")
-        print("3. Transaksi")
-        print("4. Riwayat Transaksi")
-        print("5. Wallet / Saldo Utama")
-        print("6. Tabungan")
-        print("7. Logout")
+    print("\n" + "=" * 45)
+    print("       SELAMAT DATANG DI CASHFLOW!")
+    print("=" * 45)
+    print(f"\nHalo, {user['nama_user']}!")
+    print("Kelola keuanganmu dengan lebih mudah.")
+    print("Gunakan menu berikut untuk melanjutkan.")
 
-        pilihan = input("\nPilih menu: ").strip()
+    while True:
+        print("\n" + "=" * 45)
+        print("                MENU UTAMA")
+        print("=" * 45)
+        print("1. Profil")
+        print("   Melihat dan mengubah informasi akun.\n")
+        print("2. Kelola Kategori")
+        print("   Mengatur kategori pemasukan dan pengeluaran.\n")
+        print("3. Transaksi")
+        print("   Mencatat pemasukan dan pengeluaran.\n")
+        print("4. Riwayat Transaksi")
+        print("   Melihat catatan transaksi sebelumnya.\n")
+        print("5. Wallet / Saldo Utama")
+        print("   Melihat jumlah saldo dari seluruh transaksi.\n")
+        print("6. Tabungan")
+        print("   Membuat dan mengelola target tabungan.\n")
+        print("7. Logout")
+        print("   Keluar dari akun dan kembali ke menu awal.")
+
+        pilihan = input("\nPilih menu (1-7): ").strip()
 
         if pilihan == "1":
             profil(user)
@@ -126,7 +156,7 @@ def menu_utama(user):
             break
 
         else:
-            print("Pilihan tidak tersedia!")
+            print("\nPilihan tidak tersedia! Silakan pilih angka 1-7.")
 
 
 if __name__ == "__main__":
